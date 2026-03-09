@@ -1,0 +1,13 @@
+# Snake and Ladders - Flask Web Application
+# Python Dependencies
+
+Flask==3.0.0
+Werkzeug==3.0.1
+python-dotenv==1.0.0
+
+# For production deployment
+gunicorn==21.2.0
+
+# Development dependencies
+# pytest==7.4.3
+# pytest-cov==4.1.0

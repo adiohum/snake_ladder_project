@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Play Snake and Ladders online - A classic board game with AI opponents">
+    <meta name="theme-color" content="#7a5cff">
+    <title>Snake and Ladders - Online Game</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1 class="logo">
+                <span class="logo-icon">🐍</span>
+                <span class="logo-text">Snake & Ladders</span>
+                <span class="logo-icon">🪜</span>
+            </h1>
+            <p class="tagline">Classic Board Game with AI</p>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-container">
+        
+        <!-- Game Setup Screen -->
+        <section id="setup-screen" class="screen active">
+            <div class="setup-container">
+                <div class="setup-header">
+                    <h2>🎮 Game Setup</h2>
+                    <p>Configure your players and start the adventure!</p>
+                </div>
+
+                <!-- Game Mode Selection -->
+                <div class="game-mode-section">
+                    <h3>Select Game Mode</h3>
+                    <div class="mode-buttons">
+                        <button class="mode-btn active" data-mode="hvh">
+                            <span class="mode-icon">👥</span>
+                            <span class="mode-text">Human vs Human</span>
+                            <span class="mode-desc">All players are human</span>
+                        </button>
+                        <button class="mode-btn" data-mode="hvai">
+                            <span class="mode-icon">🤖</span>
+                            <span class="mode-text">Human vs AI</span>
+                            <span class="mode-desc">You vs 1-3 AI opponents</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Player Count Selection -->
+                <div class="player-count-section" id="player-count-section">
+                    <h3>Total Players</h3>
+                    <div class="count-buttons">
+                        <button class="count-btn active" data-count="2">2</button>
+                        <button class="count-btn" data-count="3">3</button>
+                        <button class="count-btn" data-count="4">4</button>
+                    </div>
+                    <p class="count-hint" id="count-hint">2 human players</p>
+                </div>
+
+                <!-- AI Count Selection -->
+                <div class="ai-count-section" id="ai-count-section" style="display: none;">
+                    <h3>Number of AI Opponents</h3>
+                    <div class="ai-buttons">
+                        <button class="ai-btn active" data-ai="1">1 AI</button>
+                        <button class="ai-btn" data-ai="2">2 AI</button>
+                        <button class="ai-btn" data-ai="3">3 AI</button>
+                    </div>
+                    <p class="ai-hint">You vs 1 AI opponent</p>
+                </div>
+
+                <!-- Player Configuration -->
+                <div class="players-config-section">
+                    <h3>Players</h3>
+                    <div id="players-config" class="players-config"></div>
+                </div>
+
+                <!-- AI Difficulty -->
+                <div class="difficulty-section" id="difficulty-section" style="display: none;">
+                    <h3>AI Difficulty</h3>
+                    <div class="difficulty-buttons">
+                        <button class="difficulty-btn" data-difficulty="easy">
+                            <span class="diff-icon">😊</span>
+                            <span class="diff-text">Easy</span>
+                            <span class="diff-desc">Random moves</span>
+                        </button>
+                        <button class="difficulty-btn active" data-difficulty="medium">
+                            <span class="diff-icon">🤔</span>
+                            <span class="diff-text">Medium</span>
+                            <span class="diff-desc">Balanced</span>
+                        </button>
+                        <button class="difficulty-btn" data-difficulty="hard">
+                            <span class="diff-icon">🧠</span>
+                            <span class="diff-text">Hard</span>
+                            <span class="diff-desc">Strategic</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Start Button -->
+                <button id="start-game-btn" class="start-btn">
+                    <span class="btn-icon">▶</span>
+                    Start Game
+                </button>
+            </div>
+        </section>
+
+        <!-- Game Screen -->
+        <section id="game-screen" class="screen">
+            <div class="game-container">
+                <!-- Left Panel -->
+                <aside class="game-info-panel">
+                    <!-- Current Turn -->
+                    <div class="info-card current-turn-card">
+                        <h3>⚡ Current Turn</h3>
+                        <div id="current-turn-display" class="turn-display">
+                            <div class="player-indicator">
+                                <span class="player-dot"></span>
+                                <span class="player-name-turn">-</span>
+                            </div>
+                            <span class="player-type-badge">-</span>
+                        </div>
+                    </div>
+
+                    <!-- Dice Section -->
+                    <div class="info-card dice-card">
+                        <h3>🎲 Dice</h3>
+                        <div class="dice-container">
+                            <div id="dice" class="dice">
+                                <div class="dice-face">
+                                    <span class="dice-value">?</span>
+                                </div>
+                            </div>
+                            <button id="roll-dice-btn" class="roll-btn">
+                                <span class="roll-icon">🎲</span>
+                                Roll Dice
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Players List -->
+                    <div class="info-card players-card">
+                        <h3>👥 Players</h3>
+                        <div id="players-list" class="players-list"></div>
+                    </div>
+
+                    <!-- Game Messages -->
+                    <div class="info-card messages-card">
+                        <h3>📜 Game Log</h3>
+                        <div id="game-messages" class="game-messages">
+                            <p class="no-moves">Game not started</p>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Center - Game Board -->
+                <div class="board-container">
+                    <div class="board-wrapper">
+                        <canvas id="board-canvas" class="board-canvas"></canvas>
+                        <div id="tokens-layer" class="tokens-layer"></div>
+                    </div>
+                    
+                    <!-- Legend -->
+                    <div class="board-legend">
+                        <div class="legend-item snake">
+                            <span class="legend-icon">🐍</span>
+                            <span>Snake - Slide Down</span>
+                        </div>
+                        <div class="legend-item ladder">
+                            <span class="legend-icon">🪜</span>
+                            <span>Ladder - Climb Up</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Panel -->
+                <aside class="game-actions-panel">
+                    <div class="info-card status-card-main">
+                        <h3>📊 Game Status</h3>
+                        <div id="game-status" class="game-status">
+                            <div class="status-item">
+                                <span class="status-label">Status</span>
+                                <span class="status-value" id="status-text">Waiting...</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Round</span>
+                                <span class="status-value" id="round-number">1</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Last Event</span>
+                                <span class="status-value" id="last-event">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-card">
+                        <h3>🎮 Actions</h3>
+                        <div class="action-buttons">
+                            <button id="restart-btn" class="action-btn restart">
+                                <span class="btn-icon">🔄</span>
+                                Restart Game
+                            </button>
+                            <button id="new-game-btn" class="action-btn new-game">
+                                <span class="btn-icon">🆕</span>
+                                New Game
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dice History -->
+                    <div class="info-card history-card">
+                        <h3>🎯 Dice History</h3>
+                        <div id="dice-history" class="dice-history">
+                            <p class="no-history">No rolls yet</p>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- Winner Modal -->
+        <div id="winner-modal" class="modal">
+            <div class="modal-content winner-content">
+                <div id="confetti-container" class="confetti-container"></div>
+                <div class="winner-celebration">
+                    <span class="celebration-icon">🏆</span>
+                </div>
+                <h2>Victory!</h2>
+                <p id="winner-name" class="winner-name">Player 1</p>
+                <p class="winner-text">has won the game!</p>
+                <div class="winner-stats" id="winner-stats"></div>
+                <div class="modal-buttons">
+                    <button id="play-again-btn" class="modal-btn primary">Play Again</button>
+                    <button id="new-game-modal-btn" class="modal-btn secondary">New Game</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message Toast -->
+        <div id="toast" class="toast">
+            <span class="toast-icon">ℹ️</span>
+            <span class="toast-message">Message</span>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>Snake and Ladders - A Flask Web Application</p>
+            <p class="footer-note">Built with Python Flask • Modern Gaming UI</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
